@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Reservas | PadelUrban{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Reservas de pistas</h1>
+    <a href="{% url 'crear_reserva' %}" class="btn btn-primary">Nueva reserva</a>
+</div>
+
+{% if reservas %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Horario</th>
+                        <th>Duración</th>
+                        <th>Pista</th>
+                        <th>Usuario</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reserva in reservas %}
+                        {# Resaltamos en otro color las filas que pertenecen al usuario conectado #}
+                        <tr class="{% if reserva.usuario == user %}table-primary{% endif %}">
+                            <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
+                            <td>{{ reserva.hora_inicio|time:"H:i" }} - {{ reserva.hora_fin|time:"H:i" }}</td>
+                            <td>{{ reserva.duracion_minutos }} min</td>
+                            <td>
+                                {{ reserva.pista.nombre }}
+                                {% if reserva.pista.techada %}
+                                    <span class="badge bg-secondary">Techada</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border">Exterior</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ reserva.usuario.username }}
+                                {% if reserva.usuario == user %}
+                                    <span class="badge bg-primary ms-1">Tuya</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if reserva.usuario == user %}
+                                    {# Solo el propietario puede cancelar su propia reserva mediante POST #}
+                                    <form method="post" action="{% url 'cancelar_reserva' reserva.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            Cancelar
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        Todavía no hay reservas registradas. ¡Crea la primera desde <strong>Nueva reserva</strong>!
+    </div>
+{% endif %}
+{% endblock %}
