@@ -3,57 +3,211 @@
 {% block title %}Reservas | PadelUrban{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Reservas de pistas</h1>
-    <a href="{% url 'crear_reserva' %}" class="btn btn-primary">Nueva reserva</a>
+{# Cabecera con saludo personalizado (panel de cristal oscuro) #}
+<div class="cabecera-padel p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="h3 mb-1 saludo-titulo">Hola, {{ user.username }} <span class="ola">👋</span></h1>
+            <p class="mb-0 opacity-75">Consulta y gestiona las reservas de pistas de PadelUrban</p>
+        </div>
+        <a href="{% url 'crear_reserva' %}" class="btn btn-acento btn-lg">
+            <i class="bi bi-plus-circle me-1"></i>Nueva reserva
+        </a>
+    </div>
 </div>
 
+{# Tarjetas resumen calculadas en la vista #}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card tarjeta-resumen">
+            <div class="icono lima"><i class="bi bi-calendar-heart"></i></div>
+            <div>
+                <div class="numero">{{ resumen.mis_proximas }}</div>
+                <div class="etiqueta">Mis próximas reservas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card tarjeta-resumen">
+            <div class="icono azul"><i class="bi bi-calendar3"></i></div>
+            <div>
+                <div class="numero">{{ resumen.total_reservas }}</div>
+                <div class="etiqueta">Reservas en total</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card tarjeta-resumen">
+            <div class="icono verde"><i class="bi bi-grid-3x2-gap"></i></div>
+            <div>
+                <div class="numero">{{ resumen.pistas_activas }}</div>
+                <div class="etiqueta">Pistas activas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Panel de filtros con formulario GET #}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0">
+            <i class="bi bi-funnel me-1"></i>Filtrar reservas
+        </h2>
+    </div>
+    <div class="card-body">
+        <form method="get" action="{% url 'lista_reservas' %}">
+            <div class="row g-3 align-items-end">
+                {# Fecha desde #}
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label for="fecha_desde" class="form-label small fw-semibold">
+                        <i class="bi bi-calendar-event me-1"></i>Desde
+                    </label>
+                    <input
+                        type="date"
+                        id="fecha_desde"
+                        name="fecha_desde"
+                        class="form-control form-control-sm"
+                        value="{{ filtros.fecha_desde }}"
+                    >
+                </div>
+
+                {# Fecha hasta #}
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label for="fecha_hasta" class="form-label small fw-semibold">
+                        <i class="bi bi-calendar-event me-1"></i>Hasta
+                    </label>
+                    <input
+                        type="date"
+                        id="fecha_hasta"
+                        name="fecha_hasta"
+                        class="form-control form-control-sm"
+                        value="{{ filtros.fecha_hasta }}"
+                    >
+                </div>
+
+                {# Desplegable de pista #}
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label for="pista" class="form-label small fw-semibold">
+                        <i class="bi bi-geo-alt me-1"></i>Pista
+                    </label>
+                    <select id="pista" name="pista" class="form-select form-select-sm">
+                        <option value="">Todas</option>
+                        {% for pista in pistas %}
+                            <option
+                                value="{{ pista.pk }}"
+                                {% if filtros.pista == pista.pk|stringformat:"d" %}selected{% endif %}
+                            >
+                                {{ pista.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {# Tipo: todas / techada / exterior #}
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label for="tipo" class="form-label small fw-semibold">
+                        <i class="bi bi-house me-1"></i>Tipo
+                    </label>
+                    <select id="tipo" name="tipo" class="form-select form-select-sm">
+                        <option value="todas" {% if filtros.tipo == 'todas' %}selected{% endif %}>Todas</option>
+                        <option value="techada" {% if filtros.tipo == 'techada' %}selected{% endif %}>🏠 Techada</option>
+                        <option value="exterior" {% if filtros.tipo == 'exterior' %}selected{% endif %}>☀️ Exterior</option>
+                    </select>
+                </div>
+
+                {# Casilla "Solo mis reservas" #}
+                <div class="col-sm-6 col-md-3 col-lg-auto">
+                    <div class="form-check mt-md-4">
+                        <input
+                            type="checkbox"
+                            class="form-check-input"
+                            id="solo_mias"
+                            name="solo_mias"
+                            {% if filtros.solo_mias %}checked{% endif %}
+                        >
+                        <label class="form-check-label small fw-semibold text-nowrap" for="solo_mias">
+                            <i class="bi bi-person me-1"></i>Solo mías
+                        </label>
+                    </div>
+                </div>
+
+                {# Botones Filtrar y Limpiar #}
+                <div class="col-sm-6 col-md-3 col-lg">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-search me-1"></i>Filtrar
+                        </button>
+                        <a href="{% url 'lista_reservas' %}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="bi bi-x-circle me-1"></i>Limpiar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# Tabla de reservas o mensaje de estado vacío #}
 {% if reservas %}
-    <div class="card shadow-sm">
+    <div class="card shadow-sm border-0">
+        {# Tabla responsive para móvil #}
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-dark">
+                <thead class="thead-padel">
                     <tr>
-                        <th>Fecha</th>
-                        <th>Horario</th>
-                        <th>Duración</th>
-                        <th>Pista</th>
-                        <th>Usuario</th>
+                        <th><i class="bi bi-calendar3 me-1"></i>Fecha</th>
+                        <th><i class="bi bi-clock me-1"></i>Horario</th>
+                        <th><i class="bi bi-stopwatch me-1"></i>Duración</th>
+                        <th><i class="bi bi-geo-alt me-1"></i>Pista</th>
+                        <th><i class="bi bi-person me-1"></i>Usuario</th>
                         <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for reserva in reservas %}
-                        {# Resaltamos en otro color las filas que pertenecen al usuario conectado #}
+                        {# Resaltamos en azul claro las filas que pertenecen al usuario conectado #}
                         <tr class="{% if reserva.usuario == user %}table-primary{% endif %}">
                             <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
-                            <td>{{ reserva.hora_inicio|time:"H:i" }} - {{ reserva.hora_fin|time:"H:i" }}</td>
+                            <td>{{ reserva.hora_inicio|time:"H:i" }} – {{ reserva.hora_fin|time:"H:i" }}</td>
                             <td>{{ reserva.duracion_minutos }} min</td>
                             <td>
                                 {{ reserva.pista.nombre }}
                                 {% if reserva.pista.techada %}
-                                    <span class="badge bg-secondary">Techada</span>
+                                    <span class="badge bg-primary ms-1">
+                                        <i class="bi bi-house-fill"></i> Techada
+                                    </span>
                                 {% else %}
-                                    <span class="badge bg-light text-dark border">Exterior</span>
+                                    <span class="badge bg-success ms-1">
+                                        <i class="bi bi-sun-fill"></i> Exterior
+                                    </span>
                                 {% endif %}
                             </td>
                             <td>
                                 {{ reserva.usuario.username }}
                                 {% if reserva.usuario == user %}
-                                    <span class="badge bg-primary ms-1">Tuya</span>
+                                    <span class="badge ms-1" style="background:#c6f432;color:#0f1c3f;">Tuya</span>
                                 {% endif %}
                             </td>
                             <td class="text-end">
                                 {% if reserva.usuario == user %}
-                                    {# Solo el propietario puede cancelar su propia reserva mediante POST #}
-                                    <form method="post" action="{% url 'cancelar_reserva' reserva.pk %}" class="d-inline">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn btn-danger btn-sm">
-                                            Cancelar
+                                    {% if reserva.puede_cancelar %}
+                                        {# Botón que abre el modal de confirmación para esta reserva #}
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalCancelar{{ reserva.pk }}"
+                                        >
+                                            <i class="bi bi-trash3 me-1"></i>Cancelar
                                         </button>
-                                    </form>
+                                    {% else %}
+                                        {# La reserva es suya pero ya no se puede cancelar #}
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-lock me-1"></i>No cancelable
+                                        </span>
+                                    {% endif %}
                                 {% else %}
-                                    <span class="text-muted small">-</span>
+                                    <span class="text-muted small">—</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -62,9 +216,81 @@
             </table>
         </div>
     </div>
+
+    {# Modales de confirmación de cancelación (solo para reservas propias cancelables) #}
+    {% for reserva in reservas %}
+        {% if reserva.usuario == user and reserva.puede_cancelar %}
+            <div
+                class="modal fade"
+                id="modalCancelar{{ reserva.pk }}"
+                tabindex="-1"
+                aria-labelledby="modalCancelarLabel{{ reserva.pk }}"
+                aria-hidden="true"
+            >
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title" id="modalCancelarLabel{{ reserva.pk }}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar cancelación
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-2">¿Estás seguro de que quieres cancelar esta reserva?</p>
+                            <ul class="list-unstyled mb-0">
+                                <li>
+                                    <i class="bi bi-geo-alt text-primary me-1"></i>
+                                    <strong>Pista:</strong> {{ reserva.pista.nombre }}
+                                    {% if reserva.pista.techada %}(Techada){% else %}(Exterior){% endif %}
+                                </li>
+                                <li>
+                                    <i class="bi bi-calendar3 text-success me-1"></i>
+                                    <strong>Fecha:</strong> {{ reserva.fecha|date:"d/m/Y" }}
+                                </li>
+                                <li>
+                                    <i class="bi bi-clock text-info me-1"></i>
+                                    <strong>Horario:</strong> {{ reserva.hora_inicio|time:"H:i" }} – {{ reserva.hora_fin|time:"H:i" }}
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="modal-footer">
+                            {# Botón para cerrar el modal sin cancelar #}
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="bi bi-arrow-left me-1"></i>Volver
+                            </button>
+                            {# Formulario POST con {% csrf_token %} para cancelar de verdad #}
+                            <form method="post" action="{% url 'cancelar_reserva' reserva.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-trash3 me-1"></i>Sí, cancelar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+
 {% else %}
-    <div class="alert alert-info">
-        Todavía no hay reservas registradas. ¡Crea la primera desde <strong>Nueva reserva</strong>!
+    {# Mensaje vacío con botón para crear reserva #}
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-calendar-x display-4 text-muted mb-3 d-block"></i>
+            {% if hay_filtros %}
+                <h2 class="h5 text-muted">No se encontraron reservas con los filtros aplicados</h2>
+                <p class="text-muted mb-3">Prueba a cambiar o limpiar los filtros.</p>
+                <a href="{% url 'lista_reservas' %}" class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+                </a>
+            {% else %}
+                <h2 class="h5 text-muted">Todavía no hay reservas registradas</h2>
+                <p class="text-muted mb-3">¡Sé el primero en reservar una pista!</p>
+            {% endif %}
+            <a href="{% url 'crear_reserva' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Crear reserva
+            </a>
+        </div>
     </div>
 {% endif %}
 {% endblock %}

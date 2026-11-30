@@ -1,0 +1,36 @@
+{# Panel de bienvenida para login y registro: dibujo SVG propio de una pista de pádel con pelota #}
+<div class="col-lg-6">
+    <div class="panel-cristal-oscuro panel-bienvenida">
+        <svg class="ilustracion-pista w-100 mb-4" viewBox="0 0 320 190" role="img" aria-label="Dibujo de una pista de pádel con una pelota">
+            {# Pista en perspectiva vista desde arriba #}
+            <rect x="10" y="20" width="300" height="150" rx="6" fill="#1e88e5"/>
+            <rect x="10" y="20" width="300" height="150" rx="6" fill="none" stroke="#ffffff" stroke-width="3"/>
+            {# Líneas de saque y línea central #}
+            <line x1="56" y1="20" x2="56" y2="170" stroke="#ffffff" stroke-width="2"/>
+            <line x1="264" y1="20" x2="264" y2="170" stroke="#ffffff" stroke-width="2"/>
+            <line x1="56" y1="95" x2="264" y2="95" stroke="#ffffff" stroke-width="2"/>
+            {# Red #}
+            <line x1="160" y1="14" x2="160" y2="176" stroke="#0f1c3f" stroke-width="4"/>
+            <line x1="160" y1="14" x2="160" y2="176" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3"/>
+            {# Paredes de cristal en los fondos #}
+            <polyline points="44,20 8,20 8,170 44,170" fill="none" stroke="#b3e5fc" stroke-width="5" stroke-linejoin="round" opacity="0.9"/>
+            <polyline points="276,20 312,20 312,170 276,170" fill="none" stroke="#b3e5fc" stroke-width="5" stroke-linejoin="round" opacity="0.9"/>
+            {# Pelota de pádel verde lima con su costura #}
+            <g class="pelota-bote">
+                <circle cx="225" cy="58" r="15" fill="#c6f432" stroke="#8fb10f" stroke-width="1.5"/>
+                <path d="M212 51 Q225 60 238 51" fill="none" stroke="#ffffff" stroke-width="2"/>
+                <path d="M212 65 Q225 56 238 65" fill="none" stroke="#ffffff" stroke-width="2"/>
+            </g>
+            {# Sombra de la pelota #}
+            <ellipse cx="225" cy="84" rx="11" ry="3" fill="#0f1c3f" opacity="0.25"/>
+        </svg>
+
+        <h1 class="mb-3">Reserva tu pista <span>en segundos</span></h1>
+        <p class="mb-4 opacity-75">La app de reservas de pádel del Residencial Las Palas.</p>
+        <ul class="list-unstyled ventajas mb-0 d-none d-md-inline-block d-lg-block">
+            <li><i class="bi bi-check-circle-fill me-2"></i>Sin solapamientos ni tachones en papel</li>
+            <li><i class="bi bi-check-circle-fill me-2"></i>Pistas techadas y exteriores</li>
+            <li><i class="bi bi-check-circle-fill me-2"></i>Cancela tus reservas cuando lo necesites</li>
+        </ul>
+    </div>
+</div>

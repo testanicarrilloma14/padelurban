@@ -118,6 +118,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Configuración de seguridad y proxy inverso para PythonAnywhere (HTTPS)
+CSRF_TRUSTED_ORIGINS = ['https://ale2114.pythonanywhere.com']
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 # Configuración de rutas de autenticación
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/reservas/'

@@ -1,0 +1,269 @@
+/* =====================================================================
+   PadelUrban · Hoja de estilos propia (Fase 6E: diseño moderno)
+   ---------------------------------------------------------------------
+   - Fondo de ambiente de pádel hecho solo con CSS + SVG (sin imágenes
+     externas): degradado azul pista, líneas de pista y brillo de focos.
+   - Paleta: azul pista, verde lima pelota (acento) y blanco.
+   - Tarjetas con efecto cristal (glassmorphism) y tipografía Poppins.
+   ===================================================================== */
+
+/* ---------- 1. Variables de la paleta ---------- */
+:root {
+    --pista-azul-oscuro: #0b3d91;
+    --pista-azul: #1565c0;
+    --pista-azul-claro: #42a5f5;
+    --pelota-lima: #c6f432;
+    --pelota-lima-oscuro: #a8d61a;
+    --texto-oscuro: #0f1c3f;
+    --cristal-blanco: rgba(255, 255, 255, 0.92);
+    --cristal-oscuro: rgba(8, 28, 72, 0.55);
+    --radio: 1.25rem;
+    --sombra: 0 12px 32px rgba(3, 16, 48, 0.28);
+    --transicion: 0.2s ease;
+
+    /* Sobrescribimos colores de Bootstrap para que encajen con la paleta */
+    --bs-primary: #1565c0;
+    --bs-primary-rgb: 21, 101, 192;
+    --bs-success: #2e9d4f;
+    --bs-success-rgb: 46, 157, 79;
+    --bs-body-font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---------- 2. Fondo de ambiente de pádel ---------- */
+body.padel-body {
+    font-family: var(--bs-body-font-family);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--texto-oscuro);
+    /* Degradado de pista + dos "focos" de luz en la parte superior */
+    background:
+        radial-gradient(ellipse 60% 40% at 15% -5%, rgba(255, 255, 255, 0.22), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 85% -5%, rgba(255, 255, 255, 0.22), transparent 60%),
+        linear-gradient(160deg, var(--pista-azul-oscuro) 0%, var(--pista-azul) 55%, #0a2f6e 100%);
+}
+/* Color de respaldo detrás del degradado (evita franjas blancas al hacer scroll en móvil) */
+html { background: #0a2f6e; }
+
+/* Líneas de una pista de pádel dibujadas en SVG, muy sutiles, fijas al fondo */
+body.padel-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.10;
+    background-repeat: no-repeat;
+    background-position: center 55%;
+    background-size: min(1200px, 96vw) auto;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='0.8'%3E%3Crect x='2' y='2' width='196' height='96'/%3E%3Cline x1='100' y1='0' x2='100' y2='100' stroke-width='1.6' stroke-dasharray='2 1.2'/%3E%3Cline x1='31' y1='2' x2='31' y2='98'/%3E%3Cline x1='169' y1='2' x2='169' y2='98'/%3E%3Cline x1='31' y1='50' x2='169' y2='50'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Textura de césped artificial: rayas verticales casi invisibles */
+body.padel-body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 40px, transparent 40px 80px);
+}
+
+main.container { flex: 1; }
+
+/* ---------- 3. Barra de navegación translúcida ---------- */
+.navbar-padel {
+    background: rgba(6, 22, 58, 0.55) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.navbar-padel .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+.navbar-padel .navbar-brand .marca-acento { color: var(--pelota-lima); }
+.navbar-padel .nav-link {
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem !important;
+    transition: background var(--transicion), color var(--transicion);
+}
+.navbar-padel .nav-link:hover,
+.navbar-padel .nav-link:focus {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+/* ---------- 4. Tarjetas con efecto cristal ---------- */
+.card {
+    background: var(--cristal-blanco);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.55) !important;
+    border-radius: var(--radio) !important;
+    box-shadow: var(--sombra) !important;
+    overflow: hidden;
+}
+.card .card-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(15, 28, 63, 0.08);
+}
+/* La tarjeta de pista seleccionable (formulario de reserva) no lleva sombra grande */
+.tarjeta-pista {
+    box-shadow: none !important;
+    border-radius: 1rem !important;
+}
+
+/* Panel oscuro de cristal (cabeceras y panel de bienvenida) */
+.panel-cristal-oscuro,
+.cabecera-padel {
+    background: var(--cristal-oscuro);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radio);
+    color: #fff;
+    box-shadow: var(--sombra);
+}
+
+/* ---------- 5. Botones ---------- */
+.btn {
+    border-radius: 999px;
+    font-weight: 500;
+    transition: transform var(--transicion), box-shadow var(--transicion), background-color var(--transicion);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+    --bs-btn-bg: var(--pista-azul);
+    --bs-btn-border-color: var(--pista-azul);
+    --bs-btn-hover-bg: var(--pista-azul-oscuro);
+    --bs-btn-hover-border-color: var(--pista-azul-oscuro);
+    --bs-btn-active-bg: var(--pista-azul-oscuro);
+}
+/* Botón de acento: verde lima pelota con texto oscuro (buen contraste) */
+.btn-acento {
+    background: var(--pelota-lima);
+    border: 1px solid var(--pelota-lima);
+    color: var(--texto-oscuro);
+    font-weight: 600;
+}
+.btn-acento:hover,
+.btn-acento:focus {
+    background: var(--pelota-lima-oscuro);
+    border-color: var(--pelota-lima-oscuro);
+    color: var(--texto-oscuro);
+    box-shadow: 0 6px 18px rgba(198, 244, 50, 0.35);
+}
+
+/* Campos de formulario redondeados con foco en azul pista */
+.form-control,
+.form-select {
+    border-radius: 0.75rem;
+}
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pista-azul-claro);
+    box-shadow: 0 0 0 0.2rem rgba(66, 165, 245, 0.25);
+}
+.input-group > .form-control { border-radius: 0.75rem 0 0 0.75rem; }
+.input-group > .btn { border-radius: 0 0.75rem 0.75rem 0; }
+
+/* ---------- 6. Mensajes flash ---------- */
+.alert {
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 6px 18px rgba(3, 16, 48, 0.15);
+}
+
+/* ---------- 7. Tabla de reservas ---------- */
+.thead-padel th {
+    background: linear-gradient(135deg, var(--pista-azul-oscuro), var(--pista-azul)) !important;
+    color: #fff !important;
+    font-weight: 500;
+    border: none;
+    white-space: nowrap;
+}
+.table > :not(caption) > * > * { background-color: transparent; }
+.table-hover > tbody > tr:hover > * { background-color: rgba(21, 101, 192, 0.06); }
+.table tr.table-primary > * {
+    background-color: rgba(198, 244, 50, 0.22) !important;
+}
+
+/* ---------- 8. Cabecera del listado y tarjetas resumen ---------- */
+.saludo-titulo { font-weight: 700; }
+.saludo-titulo .ola { display: inline-block; animation: saludar 2.2s ease-in-out 1; }
+@keyframes saludar {
+    0%, 100% { transform: rotate(0); }
+    20%, 60% { transform: rotate(14deg); }
+    40%, 80% { transform: rotate(-8deg); }
+}
+.tarjeta-resumen {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+}
+.tarjeta-resumen .icono {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+.tarjeta-resumen .icono.lima { background: var(--pelota-lima); color: var(--texto-oscuro); }
+.tarjeta-resumen .icono.azul { background: rgba(21, 101, 192, 0.12); color: var(--pista-azul); }
+.tarjeta-resumen .icono.verde { background: rgba(46, 157, 79, 0.14); color: #2e9d4f; }
+.tarjeta-resumen .numero { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.tarjeta-resumen .etiqueta { font-size: 0.85rem; color: #4a5778; }
+
+/* ---------- 9. Login y registro a pantalla completa ---------- */
+.auth-row { min-height: calc(100vh - 220px); }
+.panel-bienvenida {
+    padding: 2.5rem 2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.panel-bienvenida h1 {
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+    line-height: 1.15;
+}
+.panel-bienvenida h1 span { color: var(--pelota-lima); }
+.panel-bienvenida .ventajas li { margin-bottom: 0.5rem; }
+.panel-bienvenida .ventajas i { color: var(--pelota-lima); }
+.ilustracion-pista { max-width: 420px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.35)); }
+
+/* La pelota del dibujo bota suavemente */
+.pelota-bote { animation: bote 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes bote {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* ---------- 10. Pie de página ---------- */
+.pie-padel {
+    color: rgba(255, 255, 255, 0.75);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(6, 22, 58, 0.35);
+}
+.pie-padel strong { color: #fff; }
+
+/* ---------- 11. Accesibilidad y responsive ---------- */
+/* Respetamos a quien prefiere menos animaciones */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* En móvil el panel de bienvenida va encima y más compacto */
+@media (max-width: 991.98px) {
+    .auth-row { min-height: auto; }
+    .panel-bienvenida { padding: 1.75rem 1.5rem; text-align: center; }
+    .panel-bienvenida .ventajas { display: inline-block; text-align: left; }
+    .ilustracion-pista { max-width: 300px; margin: 0 auto; }
+}

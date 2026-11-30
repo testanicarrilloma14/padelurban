@@ -3,41 +3,142 @@
 {% block title %}Registro | PadelUrban{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-3 text-center">Crear cuenta</h1>
+<div class="row auth-row g-4 align-items-stretch justify-content-center">
+    {# Panel de bienvenida con dibujo de la pista (a la izquierda; encima en móvil) #}
+    {% include 'includes/hero_auth.html' %}
 
-                {# Errores generales del formulario de registro #}
-                {% if form.non_field_errors %}
+    {# Formulario de registro en tarjeta de cristal (a la derecha) #}
+    <div class="col-lg-6 col-xl-5 d-flex align-items-center">
+        <div class="card w-100">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h4 mb-1 fw-bold">Crea tu cuenta de vecino</h2>
+                <p class="text-muted mb-4">Solo te llevará un minuto.</p>
+
+                {# Alerta roja visible con todos los errores del formulario (campos y errores generales) #}
+                {% if form.errors %}
                     <div class="alert alert-danger" role="alert">
-                        {% for error in form.non_field_errors %}
-                            <div>{{ error }}</div>
-                        {% endfor %}
+                        <strong>No se pudo completar el registro:</strong>
+                        <ul class="mb-0 mt-1 ps-3">
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
                     </div>
                 {% endif %}
 
-                {# Formulario de registro basado en UserCreationForm con estilos de Bootstrap 5 #}
+                {# Formulario de registro basado en UserCreationForm (validación real en el servidor) #}
                 <form method="post" novalidate>
                     {% csrf_token %}
 
                     {% for field in form %}
                         <div class="mb-3">
-                            <label for="{{ field.id_for_label }}" class="form-label">
-                                {{ field.label }}
-                            </label>
-                            <input
-                                type="{{ field.field.widget.input_type|default:'text' }}"
-                                name="{{ field.html_name }}"
-                                id="{{ field.id_for_label }}"
-                                class="form-control{% if field.errors %} is-invalid{% endif %}"
-                                {% if field.field.widget.input_type != 'password' and field.value != None %}value="{{ field.value }}"{% endif %}
-                                {% if field.field.required %}required{% endif %}
-                            >
-                            {% if field.help_text %}
+                            {% if field.name == 'password1' %}
+                                {# Cabecera del campo contraseña con botón generador de contraseña segura #}
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="{{ field.id_for_label }}" class="form-label mb-0">
+                                        {{ field.label }}
+                                    </label>
+                                    <button
+                                        type="button"
+                                        id="btn-generar-password"
+                                        class="btn btn-outline-primary btn-sm"
+                                    >
+                                        Generar contraseña segura
+                                    </button>
+                                </div>
+                            {% else %}
+                                <label for="{{ field.id_for_label }}" class="form-label">
+                                    {{ field.label }}
+                                </label>
+                            {% endif %}
+
+                            {% if field.field.widget.input_type == 'password' %}
+                                {# Campo de contraseña con botón de ojo para mostrar u ocultar #}
+                                <div class="input-group">
+                                    <input
+                                        type="password"
+                                        name="{{ field.html_name }}"
+                                        id="{{ field.id_for_label }}"
+                                        class="form-control{% if field.errors %} is-invalid{% endif %}"
+                                        {% if field.field.required %}required{% endif %}
+                                    >
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary btn-toggle-password"
+                                        data-target="{{ field.id_for_label }}"
+                                        aria-label="Mostrar u ocultar contraseña"
+                                        title="Mostrar u ocultar contraseña"
+                                    >
+                                        {# Icono de ojo abierto (visible cuando la contraseña está oculta) #}
+                                        <svg class="icono-ojo-abierto" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                        </svg>
+                                        {# Icono de ojo tachado (visible cuando la contraseña se está mostrando) #}
+                                        <svg class="icono-ojo-cerrado d-none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
+                                            <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
+                                            <path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            {% else %}
+                                <input
+                                    type="{{ field.field.widget.input_type|default:'text' }}"
+                                    name="{{ field.html_name }}"
+                                    id="{{ field.id_for_label }}"
+                                    class="form-control{% if field.errors %} is-invalid{% endif %}"
+                                    {% if field.value != None %}value="{{ field.value }}"{% endif %}
+                                    {% if field.field.required %}required{% endif %}
+                                >
+                            {% endif %}
+
+                            {% if field.name == 'password1' %}
+                                {# Medidor de fuerza de la contraseña con barra de progreso de Bootstrap #}
+                                <div class="mt-2">
+                                    <div class="progress" style="height: 8px;">
+                                        <div
+                                            id="barra-fuerza"
+                                            class="progress-bar"
+                                            role="progressbar"
+                                            style="width: 0%;"
+                                            aria-valuenow="0"
+                                            aria-valuemin="0"
+                                            aria-valuemax="100"
+                                        ></div>
+                                    </div>
+                                    <div id="texto-fuerza" class="small text-muted mt-1">
+                                        Fuerza: sin contraseña
+                                    </div>
+                                </div>
+
+                                {# Lista interactiva de requisitos en tiempo real #}
+                                <ul id="requisitos-password" class="list-unstyled small mt-2 mb-0">
+                                    <li id="req-longitud" class="text-muted">
+                                        <span class="req-icono">○</span> Mínimo 8 caracteres
+                                    </li>
+                                    <li id="req-mayuscula" class="text-muted">
+                                        <span class="req-icono">○</span> Al menos una mayúscula
+                                    </li>
+                                    <li id="req-numero" class="text-muted">
+                                        <span class="req-icono">○</span> Al menos un número
+                                    </li>
+                                    <li id="req-simbolo" class="text-muted">
+                                        <span class="req-icono">○</span> Al menos un símbolo
+                                    </li>
+                                    <li id="req-no-numerica" class="text-muted">
+                                        <span class="req-icono">○</span> No puede ser solo números
+                                    </li>
+                                </ul>
+                            {% elif field.help_text %}
                                 <div class="form-text">{{ field.help_text }}</div>
                             {% endif %}
+
                             {% if field.errors %}
                                 <div class="text-danger small mt-1">
                                     {% for error in field.errors %}
@@ -48,7 +149,7 @@
                         </div>
                     {% endfor %}
 
-                    <button type="submit" class="btn btn-success w-100">Registrarse</button>
+                    <button type="submit" class="btn btn-acento btn-lg w-100"><i class="bi bi-person-plus me-1"></i>Registrarse</button>
                 </form>
 
                 <hr>
@@ -59,4 +160,196 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Referencias a los campos de contraseña y elementos visuales
+    const inputPass1 = document.getElementById('id_password1');
+    const inputPass2 = document.getElementById('id_password2');
+    const btnGenerar = document.getElementById('btn-generar-password');
+    const barraFuerza = document.getElementById('barra-fuerza');
+    const textoFuerza = document.getElementById('texto-fuerza');
+
+    // Elementos de la lista de requisitos
+    const requisitos = {
+        longitud: document.getElementById('req-longitud'),
+        mayuscula: document.getElementById('req-mayuscula'),
+        numero: document.getElementById('req-numero'),
+        simbolo: document.getElementById('req-simbolo'),
+        noNumerica: document.getElementById('req-no-numerica'),
+    };
+
+    /**
+     * Marca o desmarca un requisito en verde con ✓ según si se cumple.
+     */
+    function actualizarRequisito(elemento, cumplido) {
+        if (!elemento) return;
+        const icono = elemento.querySelector('.req-icono');
+        if (cumplido) {
+            elemento.classList.remove('text-muted');
+            elemento.classList.add('text-success', 'fw-semibold');
+            if (icono) icono.textContent = '✓';
+        } else {
+            elemento.classList.remove('text-success', 'fw-semibold');
+            elemento.classList.add('text-muted');
+            if (icono) icono.textContent = '○';
+        }
+    }
+
+    /**
+     * Evalúa los requisitos y actualiza la barra de fuerza en tiempo real.
+     */
+    function evaluarContrasena() {
+        if (!inputPass1) return;
+        const valor = inputPass1.value;
+
+        const cumpleLongitud = valor.length >= 8;
+        const cumpleMayuscula = /[A-ZÁÉÍÓÚÜÑ]/.test(valor);
+        const cumpleNumero = /\d/.test(valor);
+        const cumpleSimbolo = /[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ\s]/.test(valor);
+        const cumpleNoNumerica = valor.length > 0 && !/^\d+$/.test(valor);
+
+        actualizarRequisito(requisitos.longitud, cumpleLongitud);
+        actualizarRequisito(requisitos.mayuscula, cumpleMayuscula);
+        actualizarRequisito(requisitos.numero, cumpleNumero);
+        actualizarRequisito(requisitos.simbolo, cumpleSimbolo);
+        actualizarRequisito(requisitos.noNumerica, cumpleNoNumerica);
+
+        // Calculamos la puntuación para la barra de progreso (débil / media / fuerte)
+        barraFuerza.classList.remove('bg-danger', 'bg-warning', 'bg-success');
+        textoFuerza.classList.remove('text-muted', 'text-danger', 'text-warning', 'text-success');
+
+        if (valor.length === 0) {
+            barraFuerza.style.width = '0%';
+            barraFuerza.setAttribute('aria-valuenow', '0');
+            textoFuerza.textContent = 'Fuerza: sin contraseña';
+            textoFuerza.classList.add('text-muted');
+            return;
+        }
+
+        const cumplidos = [
+            cumpleLongitud,
+            cumpleMayuscula,
+            cumpleNumero,
+            cumpleSimbolo,
+            cumpleNoNumerica,
+        ].filter(Boolean).length;
+
+        if (!cumpleLongitud || !cumpleNoNumerica || cumplidos <= 2) {
+            barraFuerza.style.width = '33%';
+            barraFuerza.setAttribute('aria-valuenow', '33');
+            barraFuerza.classList.add('bg-danger');
+            textoFuerza.textContent = 'Fuerza: Débil';
+            textoFuerza.classList.add('text-danger');
+        } else if (cumplidos < 5) {
+            barraFuerza.style.width = '66%';
+            barraFuerza.setAttribute('aria-valuenow', '66');
+            barraFuerza.classList.add('bg-warning');
+            textoFuerza.textContent = 'Fuerza: Media';
+            textoFuerza.classList.add('text-warning');
+        } else {
+            barraFuerza.style.width = '100%';
+            barraFuerza.setAttribute('aria-valuenow', '100');
+            barraFuerza.classList.add('bg-success');
+            textoFuerza.textContent = 'Fuerza: Fuerte';
+            textoFuerza.classList.add('text-success');
+        }
+    }
+
+    /**
+     * Sincroniza la visibilidad (text/password) y el icono del ojo de un campo.
+     */
+    function establecerVisibilidad(inputId, mostrar) {
+        const input = document.getElementById(inputId);
+        const boton = document.querySelector('.btn-toggle-password[data-target="' + inputId + '"]');
+        if (!input || !boton) return;
+
+        input.type = mostrar ? 'text' : 'password';
+        const ojoAbierto = boton.querySelector('.icono-ojo-abierto');
+        const ojoCerrado = boton.querySelector('.icono-ojo-cerrado');
+        if (ojoAbierto && ojoCerrado) {
+            ojoAbierto.classList.toggle('d-none', mostrar);
+            ojoCerrado.classList.toggle('d-none', !mostrar);
+        }
+    }
+
+    /**
+     * Devuelve un índice aleatorio criptográficamente seguro en el rango [0, maximo).
+     */
+    function enteroAleatorio(maximo) {
+        const array = new Uint32Array(1);
+        const limite = Math.floor(0x100000000 / maximo) * maximo;
+        let valor;
+        do {
+            window.crypto.getRandomValues(array);
+            valor = array[0];
+        } while (valor >= limite);
+        return valor % maximo;
+    }
+
+    /**
+     * Genera una contraseña aleatoria segura de 12 caracteres usando crypto.getRandomValues.
+     */
+    function generarContrasenaSegura() {
+        const minusculas = 'abcdefghijkmnopqrstuvwxyz';
+        const mayusculas = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const numeros = '23456789';
+        const simbolos = '!@#$%&*+-=?';
+        const todos = minusculas + mayusculas + numeros + simbolos;
+
+        // Garantizamos al menos un carácter de cada categoría
+        const caracteres = [
+            minusculas[enteroAleatorio(minusculas.length)],
+            mayusculas[enteroAleatorio(mayusculas.length)],
+            numeros[enteroAleatorio(numeros.length)],
+            simbolos[enteroAleatorio(simbolos.length)],
+        ];
+
+        // Completamos hasta 12 caracteres
+        while (caracteres.length < 12) {
+            caracteres.push(todos[enteroAleatorio(todos.length)]);
+        }
+
+        // Mezclamos con Fisher-Yates usando entropía criptográfica
+        for (let i = caracteres.length - 1; i > 0; i--) {
+            const j = enteroAleatorio(i + 1);
+            const temp = caracteres[i];
+            caracteres[i] = caracteres[j];
+            caracteres[j] = temp;
+        }
+
+        return caracteres.join('');
+    }
+
+    // Eventos en tiempo real sobre el campo de contraseña principal
+    if (inputPass1) {
+        inputPass1.addEventListener('input', evaluarContrasena);
+        evaluarContrasena();
+    }
+
+    // Eventos para los botones de ojo (mostrar / ocultar)
+    document.querySelectorAll('.btn-toggle-password').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            const targetId = boton.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const mostrar = input.type === 'password';
+            establecerVisibilidad(targetId, mostrar);
+        });
+    });
+
+    // Evento del botón "Generar contraseña segura"
+    if (btnGenerar && inputPass1 && inputPass2) {
+        btnGenerar.addEventListener('click', function () {
+            const nuevaContrasena = generarContrasenaSegura();
+            inputPass1.value = nuevaContrasena;
+            inputPass2.value = nuevaContrasena;
+            // Mostramos ambos campos para que el usuario pueda ver y copiar la contraseña generada
+            establecerVisibilidad('id_password1', true);
+            establecerVisibilidad('id_password2', true);
+            evaluarContrasena();
+        });
+    }
+});
+</script>
 {% endblock %}

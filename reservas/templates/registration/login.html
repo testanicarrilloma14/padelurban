@@ -3,11 +3,16 @@
 {% block title %}Iniciar sesión | PadelUrban{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-3 text-center">Iniciar sesión</h1>
+<div class="row auth-row g-4 align-items-stretch justify-content-center">
+    {# Panel de bienvenida con dibujo de la pista (a la izquierda; encima en móvil) #}
+    {% include 'includes/hero_auth.html' %}
+
+    {# Formulario en tarjeta de cristal (a la derecha) #}
+    <div class="col-lg-5 d-flex align-items-center">
+        <div class="card w-100">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h4 mb-1 fw-bold">¡Hola de nuevo! 👋</h2>
+                <p class="text-muted mb-4">Inicia sesión para gestionar tus reservas.</p>
 
                 {# Errores generales del formulario (por ejemplo, credenciales incorrectas) #}
                 {% if form.non_field_errors %}
@@ -53,12 +58,12 @@
                         <input type="hidden" name="next" value="{{ next }}">
                     {% endif %}
 
-                    <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</button>
                 </form>
 
                 <hr>
                 <p class="text-center mb-0 small">
-                    ¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate aquí</a>
+                    ¿No tienes cuenta? <a href="{% url 'registro' %}" class="fw-semibold">Regístrate aquí</a>
                 </p>
             </div>
         </div>
